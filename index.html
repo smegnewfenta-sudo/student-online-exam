@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Online Exam Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">EXAM</span>
+      <div>
+        <h1 id="portalTitle">Student Online Exam System</h1>
+        <small id="portalSubtitle" class="topbar-sub">University Online Exam Portal</small>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button id="tabStudentBtn" class="tab-btn active" type="button">Student Exam</button>
+      <button id="tabAdminBtn" class="tab-btn" type="button">Instructor / Admin</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- STUDENT SECTION -->
+    <section id="studentSection" class="panel active">
+      <!-- Student Login (ID Verified Against Admin Database) -->
+      <div id="studentLoginCard" class="card">
+        <h2 id="loginExamTitle">Student Exam Login</h2>
+        <p id="loginExamMeta" class="muted">Enter your registered Student ID assigned by your instructor to start the exam.</p>
+        <form id="studentLoginForm" class="form-grid">
+          <div class="field full">
+            <label for="studentId">Registered Student ID</label>
+            <input id="studentId" type="text" placeholder="e.g. UGR/1001/16" required />
+          </div>
+          <div id="verifiedStudentPreview" class="field full hidden">
+            <div class="result-summary" style="margin: 0;">
+              <strong>Verified Student:</strong> <span id="previewStudentName"></span>
+              <span id="previewStudentMeta" class="muted" style="margin: 0 0 0 6px;"></span>
+            </div>
+          </div>
+          <button type="submit" class="btn primary">Verify &amp; Start Exam</button>
+        </form>
+      </div>
+
+      <!-- Active Exam Screen -->
+      <div id="examScreen" class="card hidden">
+        <div class="exam-header">
+          <div>
+            <h2 id="activeStudentInfo">Student</h2>
+            <p id="activeExamTitle" class="muted" style="margin-bottom: 2px;">Exam</p>
+            <p id="questionCounter" class="muted" style="margin-bottom: 0;">Question 1 of 5</p>
+          </div>
+          <div class="timer-box" id="timerBox">
+            <span>Time Left:</span>
+            <strong id="timerDisplay">15:00</strong>
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div id="questionBox" class="question-box"></div>
+
+        <div class="exam-actions">
+          <button id="prevBtn" type="button" class="btn secondary">Previous</button>
+          <button id="nextBtn" type="button" class="btn secondary">Next</button>
+          <button id="submitExamBtn" type="button" class="btn success">Submit Exam</button>
+        </div>
+      </div>
+
+      <!-- Exam Result Screen -->
+      <div id="resultScreen" class="card hidden">
+        <h2>Exam Completed</h2>
+        <div id="resultSummary" class="result-summary"></div>
+        <div id="reviewList" class="review-list"></div>
+        <button id="retakeBtn" type="button" class="btn primary">Back to Login</button>
+      </div>
+    </section>
+
+    <!-- ADMIN SECTION -->
+    <section id="adminSection" class="panel">
+      <div id="adminLoginCard" class="card">
+        <h2>Instructor / Admin Login</h2>
+        <p class="muted">Manage exam settings, registered student IDs, exam questions, and student scores.</p>
+        <form id="adminLoginForm" class="form-grid">
+          <div class="field">
+            <label for="adminPassword">Admin Password</label>
+            <input id="adminPassword" type="password" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn primary">Login to Dashboard</button>
+        </form>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="card admin-top">
+          <div>
+            <h2>Instructor Dashboard</h2>
+            <p class="muted" style="margin-bottom: 0;">Configure exam settings, register student IDs, add questions, and export results.</p>
+          </div>
+          <button id="adminLogoutBtn" type="button" class="btn danger small">Logout</button>
+        </div>
+
+        <!-- 4. Exam Settings (Custom Title, Duration & Shuffle) -->
+        <div class="card">
+          <h3>Exam Settings</h3>
+          <p class="muted">Customize exam title, duration in minutes, and question/option shuffling.</p>
+          <form id="examSettingsForm" class="form-grid">
+            <div class="field">
+              <label for="settingExamTitle">Exam Title</label>
+              <input id="settingExamTitle" type="text" placeholder="e.g. Web Development Mid-Exam" required />
+            </div>
+            <div class="field">
+              <label for="settingDurationMin">Duration (Minutes)</label>
+              <input id="settingDurationMin" type="number" min="1" max="300" value="15" required />
+            </div>
+            <div class="field full checkbox-row">
+              <label class="checkbox-label">
+                <input id="settingShuffleQuestions" type="checkbox" checked />
+                <span>Shuffle Questions for each student</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="settingShuffleOptions" type="checkbox" checked />
+                <span>Shuffle A/B/C/D Options for each question</span>
+              </label>
+            </div>
+            <button type="submit" class="btn primary">Save Exam Settings</button>
+          </form>
+        </div>
+
+        <!-- 2. Admin Student List Database (Single Add + Bulk Import) -->
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3>Registered Students Database (<span id="registeredCount">0</span>)</h3>
+              <p class="muted" style="margin-bottom: 0;">Only students listed here can take the exam using their ID.</p>
+            </div>
+            <button id="clearStudentsBtn" type="button" class="btn danger small">Clear Student List</button>
+          </div>
+
+          <form id="addStudentForm" class="form-grid" style="margin-top: 12px;">
+            <div class="field">
+              <label for="regStudentId">Student ID</label>
+              <input id="regStudentId" type="text" placeholder="e.g. UGR/1001/16" required />
+            </div>
+            <div class="field">
+              <label for="regStudentName">Full Name</label>
+              <input id="regStudentName" type="text" placeholder="e.g. Abebe Bikila" required />
+            </div>
+            <div class="field full">
+              <label for="regStudentDept">Department / Section (Optional)</label>
+              <input id="regStudentDept" type="text" placeholder="e.g. CS - Section 1" />
+            </div>
+            <button type="submit" class="btn success">Save Student to Database</button>
+          </form>
+
+          <div class="bulk-box">
+            <label for="bulkStudentsInput">Bulk Import Students (One per line: ID, Full Name, Section)</label>
+            <textarea id="bulkStudentsInput" rows="4" placeholder="UGR/1004/16, Tigist Haile, CS - Sec 1&#10;UGR/1005/16, Yohannes Girma, IT - Sec 2"></textarea>
+            <button id="bulkImportStudentsBtn" type="button" class="btn secondary small" style="margin-top: 8px;">Import Bulk Students</button>
+          </div>
+
+          <div id="registeredStudentsList" class="stack-list" style="margin-top: 14px;"></div>
+        </div>
+
+        <!-- Add Question Form -->
+        <div class="card">
+          <h3>Add New Question</h3>
+          <form id="addQuestionForm" class="form-grid">
+            <div class="field full">
+              <label for="qText">Question</label>
+              <input id="qText" type="text" placeholder="Enter exam question..." required />
+            </div>
+            <div class="field">
+              <label for="opt0">Option A</label>
+              <input id="opt0" type="text" placeholder="Option A" required />
+            </div>
+            <div class="field">
+              <label for="opt1">Option B</label>
+              <input id="opt1" type="text" placeholder="Option B" required />
+            </div>
+            <div class="field">
+              <label for="opt2">Option C</label>
+              <input id="opt2" type="text" placeholder="Option C" required />
+            </div>
+            <div class="field">
+              <label for="opt3">Option D</label>
+              <input id="opt3" type="text" placeholder="Option D" required />
+            </div>
+            <div class="field full">
+              <label for="correctAns">Correct Answer</label>
+              <select id="correctAns">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+            <button type="submit" class="btn primary">Add Question</button>
+          </form>
+        </div>
+
+        <!-- Question Bank -->
+        <div class="card">
+          <h3>Question Bank (<span id="qCount">0</span>)</h3>
+          <div id="questionBankList" class="stack-list"></div>
+        </div>
+
+        <!-- Student Results, CSV Export & Mobile Search Link -->
+        <div class="card">
+          <div class="row-between">
+            <h3>Student Results (<span id="scoreCount">0</span>)</h3>
+            <div class="btn-group">
+              <button id="exportCsvBtn" type="button" class="btn success small">Export CSV</button>
+              <button id="clearScoresBtn" type="button" class="btn danger small">Clear Scores</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin: 12px 0;">
+            <label for="searchStudentInput">Search Student by Name or ID (Mobile)</label>
+            <input id="searchStudentInput" type="text" placeholder="Type name or ID (e.g. UGR/1001/16)..." />
+          </div>
+
+          <div id="studentLinkBox" class="result-summary hidden" style="margin-top: 0;">
+            <div style="font-size: 0.88rem; margin-bottom: 8px;">
+              <strong>Student Search Link:</strong>
+              <div id="generatedSearchLink" style="word-break: break-all; color: #1d4ed8; margin-top: 4px;"></div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button id="copySearchLinkBtn" type="button" class="btn primary small">Copy Link</button>
+              <a id="openSearchLinkBtn" href="#" class="btn secondary small" style="text-decoration: none;">Open Link</a>
+            </div>
+          </div>
+
+          <div id="resultsList" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
